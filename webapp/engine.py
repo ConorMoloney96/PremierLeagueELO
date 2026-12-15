@@ -46,7 +46,7 @@ def load_matches(db_path: str | None = None) -> list[Match]:
     """All matches (played and, if the pipeline has them, upcoming)."""
     from pipeline import load_matches as _load  # type: ignore[import-not-found]
 
-    return list(_load(db_path or default_db_path()))
+    return list(_load(db_path or default_db_path(), include_unplayed=True))
 
 
 def run_engine(matches: list[Match]) -> EngineOutput:
