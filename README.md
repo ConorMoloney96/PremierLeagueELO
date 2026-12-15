@@ -35,8 +35,8 @@ e.g. "Man United", "Nott'm Forest"); see `pipeline/teams.py`.
 ### Tables
 
 * `matches`: one row per match, unique on (season, home_team, away_team). Besides the
-  score it holds half-time score, referee, shots, shots on target, fouls, corners, cards
-  (from 1995-96), kick-off time (from 2019-20), xG (from 2026-27) and 1X2 odds (from
+  score it holds half-time score (from 1995-96), referee, shots, shots on target, fouls,
+  corners and cards (from 2000-01), kick-off time (from 2019-20), xG (from 2026-27) and 1X2 odds (from
   2000-01). Unplayed fixtures have NULL goals.
 * `played_matches`: view of the six core columns for played matches, in date order.
 * `seasons`: source URL, matches played and last-changed time for each season.
