@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Premier League ELO{% endblock %}</title>
+  <meta name="description" content="ELO ratings, form and match predictions for the English Premier League.">
+  <link rel="stylesheet" href="{{ root }}static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ root }}"><span class="brand-mark" aria-hidden="true">ELO</span> Premier League</a>
+      <nav aria-label="Main">
+        <a href="{{ root }}" {% if active == "ratings" %}aria-current="page"{% endif %}>Ratings</a>
+        <a href="{{ root }}predictions/" {% if active == "predictions" %}aria-current="page"{% endif %}>Predictions</a>
+        <a href="{{ root }}teams/" {% if active == "teams" %}aria-current="page"{% endif %}>Teams</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer wrap">
+    <p>Results up to {{ data.updated }} · {{ data.current_season }} season · Data from football-data.co.uk, refreshed daily. <a href="{{ root }}api/ratings.json">JSON</a></p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

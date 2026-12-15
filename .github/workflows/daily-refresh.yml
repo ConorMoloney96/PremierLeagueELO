@@ -1,0 +1,72 @@
+# Fetch new results, recalculate ELO ratings and publish the site to GitHub Pages.
+# Runs every morning, on every push to main, and on demand from the Actions tab.
+name: Daily refresh
+
+on:
+  schedule:
+    - cron: "30 6 * * *"   # 06:30 UTC daily, after the overnight results are published
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit the refreshed match database
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r webapp/requirements.txt
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Fetch new results
+        run: python -m pipeline.update
+
+      - name: Commit updated match data
+        if: github.event_name != 'pull_request'
+        run: |
+          git add -A data/
+          if git diff --cached --quiet; then
+            echo "No new results."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update match data $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Build site
+        run: python -m webapp.build --out site --base-path "/${{ github.event.repository.name }}/"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

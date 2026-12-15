@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import form_chips, change %}
+{% block content %}
+<section class="page-head">
+  <h1>ELO ratings</h1>
+  <p class="lede">{{ data.current_season }} Premier League teams ranked by ELO rating. Click a column to sort.</p>
+</section>
+<div class="table-scroll">
+<table class="ratings sortable">
+  <thead>
+    <tr>
+      <th scope="col" data-sort="num" aria-sort="ascending">#</th>
+      <th scope="col" data-sort="text" class="left">Team</th>
+      <th scope="col" data-sort="num">Rating</th>
+      <th scope="col" data-sort="num" title="Rating change over the last 5 matches">Last 5</th>
+      <th scope="col" class="left">Form</th>
+      <th scope="col" data-sort="num" title="League position">Pos</th>
+      <th scope="col" data-sort="num">P</th>
+      <th scope="col" data-sort="num" class="hide-sm">W</th>
+      <th scope="col" data-sort="num" class="hide-sm">D</th>
+      <th scope="col" data-sort="num" class="hide-sm">L</th>
+      <th scope="col" data-sort="num">GD</th>
+      <th scope="col" data-sort="num">Pts</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in data.table %}
+    <tr>
+      <td class="num muted">{{ row.rank }}</td>
+      <td class="left team"><a href="team/{{ row.slug }}/">{{ row.name }}</a></td>
+      <td class="num strong" data-value="{{ row.rating }}">{{ row.rating|round|int }}</td>
+      <td class="num" data-value="{{ row.change }}">{{ change(row.change) }}</td>
+      <td class="left">{{ form_chips(row.form) }}</td>
+      <td class="num">{{ row.league_position }}</td>
+      <td class="num">{{ row.record.played }}</td>
+      <td class="num hide-sm">{{ row.record.won }}</td>
+      <td class="num hide-sm">{{ row.record.drawn }}</td>
+      <td class="num hide-sm">{{ row.record.lost }}</td>
+      <td class="num">{{ row.record.goal_difference|signed }}</td>
+      <td class="num strong">{{ row.record.points }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ root }}static/sort.js" defer></script>{% endblock %}
