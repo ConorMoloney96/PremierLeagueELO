@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import form_chips, change, fixture_card %}
+{% block title %}{{ team.name }} · Premier League ELO{% endblock %}
+{% block content %}
+<section class="page-head">
+  <p class="crumb"><a href="{{ root }}teams/">Teams</a></p>
+  <h1>{{ team.name }}</h1>
+  <p class="lede">{{ team.seasons|length }} Premier League season{{ "s" if team.seasons|length != 1 }} in the data, {{ team.seasons[0] }} to {{ team.seasons[-1] }}.</p>
+</section>
+
+<section class="tiles">
+  <div class="tile"><div class="tile-label">Current rating</div><div class="tile-value">{{ team.rating|round|int }}</div>
+    <div class="tile-sub">{% if team.rank %}#{{ team.rank }} of {{ data.table|length }}{% else %}Not in the {{ data.current_season }} Premier League{% endif %}</div></div>
+  <div class="tile"><div class="tile-label">Peak rating</div><div class="tile-value">{{ team.peak_rating|round|int }}</div><div class="tile-sub">{{ team.peak_date }}</div></div>
+  <div class="tile"><div class="tile-label">Lowest rating</div><div class="tile-value">{{ team.low_rating|round|int }}</div><div class="tile-sub">{{ team.low_date }}</div></div>
+  {% if team.record %}
+  <div class="tile"><div class="tile-label">{{ data.current_season }}</div><div class="tile-value">{{ team.record.points }} pts</div>
+    <div class="tile-sub">W{{ team.record.won }} D{{ team.record.drawn }} L{{ team.record.lost }} · GD {{ team.record.goal_difference|signed }}</div></div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Rating history</h2>
+    <div class="range" role="group" aria-label="Time range">
+      <button type="button" data-range="all" aria-pressed="true">All</button>
+      <button type="button" data-range="10">10 seasons</button>
+      <button type="button" data-range="3">3 seasons</button>
+      <button type="button" data-range="1">This season</button>
+    </div>
+  </div>
+  <div id="chart" class="chart" role="img" aria-label="{{ team.name }} ELO rating over time, from {{ team.chart[0].r|round|int }} on {{ team.chart[0].d }} to {{ team.chart[-1].r|round|int }} on {{ team.chart[-1].d }}. Peak {{ team.peak_rating|round|int }} on {{ team.peak_date }}."></div>
+  <p class="chart-note muted">Dashed line: 1500, the starting rating. Breaks in the line are seasons outside the Premier League.</p>
+</section>
+<script type="application/json" id="chart-data">{{ team.chart|json_script|safe }}</script>
+
+{% if team.next_fixture %}
+<section class="panel">
+  <h2>Next fixture</h2>
+  <div class="fixtures single">{{ fixture_card(team.next_fixture, root) }}</div>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Recent matches</h2>
+  <div class="table-scroll">
+  <table class="ratings">
+    <thead><tr><th scope="col" class="left">Date</th><th scope="col" class="left">Opponent</th><th scope="col">Venue</th><th scope="col">Score</th><th scope="col">Result</th><th scope="col">Rating</th><th scope="col">Change</th></tr></thead>
+    <tbody>
+    {% for m in team.recent %}
+      <tr>
+        <td class="left muted">{{ m.date }}</td>
+        <td class="left"><a href="{{ root }}team/{{ m.opponent_slug }}/">{{ m.opponent }}</a></td>
+        <td class="num">{{ "H" if m.is_home else "A" }}</td>
+        <td class="num">{{ m.goals_for }}–{{ m.goals_against }}</td>
+        <td class="num">{{ form_chips([m.result]) }}</td>
+        <td class="num">{{ m.rating_after|round|int }}</td>
+        <td class="num">{{ change(m.rating_change) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ root }}static/chart.js" defer></script>{% endblock %}

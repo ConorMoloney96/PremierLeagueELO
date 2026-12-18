@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fixture_card %}
+{% block title %}Predictions · Premier League ELO{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Match predictions</h1>
+  <p class="lede">Win, draw and loss probabilities from current ELO ratings, home advantage included.</p>
+</section>
+
+<section class="panel">
+  <h2>Upcoming fixtures</h2>
+  {% if data.fixtures %}
+  <div class="legend" aria-hidden="true"><span class="key key-home"></span>Home win <span class="key key-draw"></span>Draw <span class="key key-away"></span>Away win</div>
+  <div class="fixtures">
+    {% for f in data.fixtures %}{{ fixture_card(f, root) }}{% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No upcoming fixtures in the data yet. Use the predictor below for any pairing.</p>
+  {% endif %}
+</section>
+
+<section class="panel" id="predictor">
+  <h2>Head-to-head predictor</h2>
+  <form class="predictor-form" onsubmit="return false">
+    <label>Home <select id="pred-home">{% for t in data.current_teams %}<option {% if loop.first %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+    <span class="vs">v</span>
+    <label>Away <select id="pred-away">{% for t in data.current_teams %}<option {% if loop.index == 2 %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+  </form>
+  <div id="pred-result" class="pred-result" aria-live="polite"></div>
+</section>
+<script type="application/json" id="matrix">{{ data.matrix|json_script|safe }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ root }}static/predictor.js" defer></script>{% endblock %}

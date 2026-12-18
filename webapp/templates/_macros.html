@@ -1,0 +1,30 @@
+{% macro form_chips(form) -%}
+<span class="form" aria-label="Last {{ form|length }} results, oldest first: {{ form|join(', ') }}">
+  {%- for r in form %}<span class="chip chip-{{ r|lower }}">{{ r }}</span>{% endfor -%}
+</span>
+{%- endmacro %}
+
+{% macro change(value) -%}
+{% set v = value|round|int %}
+<span class="delta {% if v > 0 %}up{% elif v < 0 %}down{% endif %}">{% if v > 0 %}▲{% elif v < 0 %}▼{% endif %} {{ value|signed }}</span>
+{%- endmacro %}
+
+{% macro prob_bar(f) -%}
+<div class="prob" role="img" aria-label="{{ f.home }} win {{ f.p_home|pct }}, draw {{ f.p_draw|pct }}, {{ f.away }} win {{ f.p_away|pct }}">
+  <span class="seg seg-home" style="flex-grow: {{ f.p_home }}">{{ f.p_home|pct }}</span>
+  <span class="seg seg-draw" style="flex-grow: {{ f.p_draw }}">{{ f.p_draw|pct }}</span>
+  <span class="seg seg-away" style="flex-grow: {{ f.p_away }}">{{ f.p_away|pct }}</span>
+</div>
+{%- endmacro %}
+
+{% macro fixture_card(f, root) -%}
+<article class="fixture">
+  <div class="fixture-date">{{ f.date }}</div>
+  <div class="fixture-teams">
+    <a href="{{ root }}team/{{ f.home_slug }}/">{{ f.home }}</a> <span class="rating-sm">{{ f.home_rating|round|int }}</span>
+    <span class="vs">v</span>
+    <a href="{{ root }}team/{{ f.away_slug }}/">{{ f.away }}</a> <span class="rating-sm">{{ f.away_rating|round|int }}</span>
+  </div>
+  {{ prob_bar(f) }}
+</article>
+{%- endmacro %}

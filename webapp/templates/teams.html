@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Teams · Premier League ELO{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Teams</h1>
+  <p class="lede">Every club that has played in the Premier League, with its current rating.</p>
+</section>
+<ul class="team-grid">
+  {% for t in teams %}
+  <li class="{% if t.rank is none %}past{% endif %}">
+    <a href="../team/{{ t.slug }}/"><span class="name">{{ t.name }}</span>
+      <span class="meta">{{ t.rating|round|int }}{% if t.rank %} · #{{ t.rank }}{% else %} · last PL season {{ t.seasons[-1] }}{% endif %}</span></a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
