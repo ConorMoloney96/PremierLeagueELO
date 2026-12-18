@@ -12,6 +12,7 @@ ELO ratings and match predictions. Python 3.10+, deployed as a static site on Gi
 | `elo/` | ELO rating engine and back-test. **Standard library only.** Model details in `elo/README.md`. |
 | `webapp/` | FastAPI app and static-site builder (Jinja templates, plain-SVG charts). See `webapp/README.md`. |
 | `tests/` | pytest suite: `test_pipeline.py`, `test_engine.py`, `webapp/`. Fixtures in `tests/fixtures/`. |
+| `.claude/skills/` | Project skills for Claude Code, e.g. `add-stat` (adding a new stat to the site). |
 | `.github/workflows/daily-refresh.yml` | Daily 06:30 UTC job: update data, commit it, test, build, deploy to Pages. |
 
 ## Commands
