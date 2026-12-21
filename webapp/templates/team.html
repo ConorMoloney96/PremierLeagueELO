@@ -1,6 +1,18 @@
 {% extends "base.html" %}
 {% from "_macros.html" import form_chips, change, fixture_card %}
-{% block title %}{{ team.name }} · Premier League ELO{% endblock %}
+{% block title %}{{ team.name }} ELO Rating{% if team.rank %}, Form & Predictions {{ data.current_season }}{% else %} History{% endif %} · {{ site_name }}{% endblock %}
+{% block description %}
+{% if team.rank %}{{ team.name }} are #{{ team.rank }} in the Premier League ELO ratings at {{ team.rating|round|int }}{% if team.next_fixture %}, with win, draw and loss odds for {{ team.next_fixture.home }} v {{ team.next_fixture.away }}{% endif %}. Form, recent results and rating history since {{ team.seasons[0] }}.
+{% else %}{{ team.name }}'s Premier League ELO rating history, {{ team.seasons[0] }} to {{ team.seasons[-1] }}: peak rating {{ team.peak_rating|round|int }}, recent results and current rating {{ team.rating|round|int }}.
+{% endif %}
+{% endblock %}
+{% block structured_data %}
+{% if canonical %}
+  <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Teams", "item": meta.url("teams/")},
+    {"@type": "ListItem", "position": 2, "name": team.name, "item": canonical}]}|json_script|safe }}</script>
+{% endif %}
+{% endblock %}
 {% block content %}
 <section class="page-head">
   <p class="crumb"><a href="{{ root }}teams/">Teams</a></p>

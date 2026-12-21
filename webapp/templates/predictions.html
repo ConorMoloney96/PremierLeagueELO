@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_macros.html" import fixture_card %}
-{% block title %}Predictions · Premier League ELO{% endblock %}
+{% block title %}Premier League Predictions & Match Odds {{ data.current_season }} · {{ site_name }}{% endblock %}
+{% block description %}Win, draw and loss probabilities for the next Premier League fixtures, from ELO ratings updated every day. Plus a head-to-head predictor for any two {{ data.current_season }} clubs.{% endblock %}
 {% block content %}
 <section class="page-head">
   <h1>Match predictions</h1>
