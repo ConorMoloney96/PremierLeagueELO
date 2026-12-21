@@ -38,3 +38,9 @@ to `main`, and on demand. It fetches new results with the pipeline, commits
 the updated data, runs the tests, builds the site and deploys it to GitHub
 Pages. One-time setup: in the repository's Settings > Pages, set Source to
 **GitHub Actions**.
+
+The same job also builds a copy of the site for the domain root (`--base-path /`,
+plus an `.htaccess` that serves `404.html`) and pushes it to the `hostinger`
+branch, only when the HTML changed. Hostinger deploys that branch to the website
+on every push (set up once in hPanel under the website's Git deployment, with the
+GitHub account connected).
