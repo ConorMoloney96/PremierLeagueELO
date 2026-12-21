@@ -1,0 +1,216 @@
+{
+  "updated": "2026-12-14",
+  "season": "2026-27",
+  "ratings": [
+    {
+      "rank": 1,
+      "team": "Arsenal",
+      "rating": 1703.3,
+      "change_last_5": -6.2,
+      "form": "DDDDW",
+      "played": 15,
+      "points": 34,
+      "goal_difference": 13
+    },
+    {
+      "rank": 2,
+      "team": "Man City",
+      "rating": 1658.8,
+      "change_last_5": -3.4,
+      "form": "DDWDD",
+      "played": 15,
+      "points": 28,
+      "goal_difference": 10
+    },
+    {
+      "rank": 3,
+      "team": "Liverpool",
+      "rating": 1584.6,
+      "change_last_5": -11.3,
+      "form": "WDWLD",
+      "played": 15,
+      "points": 26,
+      "goal_difference": 6
+    },
+    {
+      "rank": 4,
+      "team": "Brentford",
+      "rating": 1574.3,
+      "change_last_5": 51.9,
+      "form": "WWDDW",
+      "played": 15,
+      "points": 25,
+      "goal_difference": 15
+    },
+    {
+      "rank": 5,
+      "team": "Brighton",
+      "rating": 1567.2,
+      "change_last_5": -27.1,
+      "form": "LLDDW",
+      "played": 15,
+      "points": 27,
+      "goal_difference": 17
+    },
+    {
+      "rank": 6,
+      "team": "Aston Villa",
+      "rating": 1548.6,
+      "change_last_5": 8.3,
+      "form": "DDWDW",
+      "played": 15,
+      "points": 22,
+      "goal_difference": 4
+    },
+    {
+      "rank": 7,
+      "team": "Bournemouth",
+      "rating": 1545.1,
+      "change_last_5": -15.7,
+      "form": "WWDLL",
+      "played": 15,
+      "points": 22,
+      "goal_difference": 0
+    },
+    {
+      "rank": 8,
+      "team": "Chelsea",
+      "rating": 1515.4,
+      "change_last_5": -0.2,
+      "form": "LLWWD",
+      "played": 15,
+      "points": 23,
+      "goal_difference": 3
+    },
+    {
+      "rank": 9,
+      "team": "Newcastle",
+      "rating": 1504.2,
+      "change_last_5": 25.6,
+      "form": "DWWLW",
+      "played": 15,
+      "points": 22,
+      "goal_difference": 1
+    },
+    {
+      "rank": 10,
+      "team": "Leeds",
+      "rating": 1503.6,
+      "change_last_5": 34.2,
+      "form": "WWLWD",
+      "played": 15,
+      "points": 24,
+      "goal_difference": 7
+    },
+    {
+      "rank": 11,
+      "team": "Nott'm Forest",
+      "rating": 1477.6,
+      "change_last_5": 0.6,
+      "form": "LWDDD",
+      "played": 15,
+      "points": 15,
+      "goal_difference": -5
+    },
+    {
+      "rank": 12,
+      "team": "Man United",
+      "rating": 1474.8,
+      "change_last_5": -42.4,
+      "form": "LLLWL",
+      "played": 15,
+      "points": 11,
+      "goal_difference": -13
+    },
+    {
+      "rank": 13,
+      "team": "Everton",
+      "rating": 1468.4,
+      "change_last_5": -26.9,
+      "form": "LDLDL",
+      "played": 15,
+      "points": 18,
+      "goal_difference": -4
+    },
+    {
+      "rank": 14,
+      "team": "Hull",
+      "rating": 1460.7,
+      "change_last_5": 68.5,
+      "form": "WWDWW",
+      "played": 15,
+      "points": 24,
+      "goal_difference": 7
+    },
+    {
+      "rank": 15,
+      "team": "Tottenham",
+      "rating": 1459.7,
+      "change_last_5": 14.6,
+      "form": "WWDDL",
+      "played": 15,
+      "points": 20,
+      "goal_difference": 1
+    },
+    {
+      "rank": 16,
+      "team": "Fulham",
+      "rating": 1457.7,
+      "change_last_5": -12.9,
+      "form": "DLDDL",
+      "played": 15,
+      "points": 13,
+      "goal_difference": -5
+    },
+    {
+      "rank": 17,
+      "team": "Sunderland",
+      "rating": 1406.6,
+      "change_last_5": 0.8,
+      "form": "DLLWD",
+      "played": 15,
+      "points": 13,
+      "goal_difference": -11
+    },
+    {
+      "rank": 18,
+      "team": "Crystal Palace",
+      "rating": 1402.1,
+      "change_last_5": -10.5,
+      "form": "LLLDW",
+      "played": 15,
+      "points": 11,
+      "goal_difference": -16
+    },
+    {
+      "rank": 19,
+      "team": "Coventry",
+      "rating": 1350.9,
+      "change_last_5": -10.2,
+      "form": "WLWLL",
+      "played": 15,
+      "points": 15,
+      "goal_difference": -17
+    },
+    {
+      "rank": 20,
+      "team": "Ipswich",
+      "rating": 1337.7,
+      "change_last_5": -37.6,
+      "form": "LDLLL",
+      "played": 15,
+      "points": 12,
+      "goal_difference": -13
+    }
+  ],
+  "fixtures": [
+    {
+      "date": "2026-12-21",
+      "home": "Chelsea",
+      "away": "Aston Villa",
+      "p_home": 0.4017,
+      "p_draw": 0.288,
+      "p_away": 0.3103
+    }
+  ]
+}
