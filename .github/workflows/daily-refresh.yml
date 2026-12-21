@@ -1,4 +1,5 @@
-# Fetch new results, recalculate ELO ratings and publish the site to GitHub Pages.
+# Fetch new results, recalculate ELO ratings and publish the site to GitHub Pages
+# and (via the `hostinger` branch) to Hostinger.
 # Runs every morning, on every push to main, and on demand from the Actions tab.
 name: Daily refresh
 
@@ -55,6 +56,38 @@ jobs:
 
       - name: Build site
         run: python -m webapp.build --out site --base-path "/${{ github.event.repository.name }}/"
+
+      - name: Build site for Hostinger
+        run: |
+          python -m webapp.build --out site-hostinger --base-path /
+          printf 'ErrorDocument 404 /404.html\n' > site-hostinger/.htaccess
+
+      # Hostinger auto-deploys this branch to the website on every push.
+      - name: Publish Hostinger branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          if git ls-remote --exit-code --heads "$REPO_URL" hostinger >/dev/null; then
+            git clone --quiet --depth 1 --branch hostinger "$REPO_URL" "$dir"
+          else
+            git init --quiet -b hostinger "$dir"
+            git -C "$dir" remote add origin "$REPO_URL"
+          fi
+          find "$dir" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a site-hostinger/. "$dir"/
+          cd "$dir"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Hostinger site unchanged."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --quiet -m "Build site from ${GITHUB_SHA::7}"
+            git push --quiet origin hostinger
+          fi
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
