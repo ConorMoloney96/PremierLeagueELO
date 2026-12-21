@@ -31,6 +31,8 @@ python -m webapp.build --out site        # freeze the site to static HTML
 ```
 
 `PL_ELO_DB` overrides the database path (default `data/premier_league.db`).
+`PL_ELO_SITE_URL`, `PL_ELO_ANALYTICS` and `PL_ELO_GOOGLE_VERIFICATION` set SEO and
+analytics options for the site (see `webapp/README.md`).
 
 ## Conventions
 

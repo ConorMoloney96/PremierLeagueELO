@@ -55,9 +55,19 @@ jobs:
         run: python -m pytest -q
 
       - name: Build site
+        env:
+          # SEO and analytics settings read by webapp.build. Set them as repository
+          # variables (Settings > Secrets and variables > Actions); see webapp/README.md.
+          PL_ELO_SITE_URL: ${{ vars.SITE_URL || 'https://footballelostats.com/' }}
+          PL_ELO_ANALYTICS: ${{ vars.ANALYTICS }}
+          PL_ELO_GOOGLE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         run: python -m webapp.build --out site --base-path "/${{ github.event.repository.name }}/"
 
       - name: Build site for Hostinger
+        env:
+          PL_ELO_SITE_URL: ${{ vars.SITE_URL || 'https://footballelostats.com/' }}
+          PL_ELO_ANALYTICS: ${{ vars.ANALYTICS }}
+          PL_ELO_GOOGLE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         run: |
           python -m webapp.build --out site-hostinger --base-path /
           printf 'ErrorDocument 404 /404.html\n' > site-hostinger/.htaccess

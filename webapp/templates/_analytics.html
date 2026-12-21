@@ -1,0 +1,15 @@
+{# Optional, privacy-friendly page-view analytics. Set PL_ELO_ANALYTICS to turn it on;
+   the id is validated in webapp/seo.py. Nothing is loaded when it is unset. #}
+{% if meta.analytics %}
+{% set provider, ident = meta.analytics %}
+{% if provider == "goatcounter" %}
+  <script data-goatcounter="https://{{ ident }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+{% elif provider == "plausible" %}
+  <script defer data-domain="{{ ident }}" src="https://plausible.io/js/script.js"></script>
+{% elif provider == "cloudflare" %}
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ ident }}"}'></script>
+{% elif provider == "ga4" %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ident }}"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","{{ ident }}");</script>
+{% endif %}
+{% endif %}

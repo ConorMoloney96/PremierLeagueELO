@@ -1,5 +1,10 @@
 {% extends "base.html" %}
 {% from "_macros.html" import form_chips, change %}
+{% block structured_data %}
+{% if canonical %}
+  <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "WebSite", "name": site_name, "url": canonical}|json_script|safe }}</script>
+{% endif %}
+{% endblock %}
 {% block content %}
 <section class="page-head">
   <h1>ELO ratings</h1>
