@@ -203,5 +203,86 @@
       "goal_difference": -17
     }
   ],
-  "fixtures": []
+  "fixtures": [
+    {
+      "date": "2026-12-26",
+      "home": "Aston Villa",
+      "away": "Leeds",
+      "p_home": 0.5263,
+      "p_draw": 0.2649,
+      "p_away": 0.2088
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Everton",
+      "away": "Sunderland",
+      "p_home": 0.5363,
+      "p_draw": 0.2621,
+      "p_away": 0.2017
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Fulham",
+      "away": "Brighton",
+      "p_home": 0.27,
+      "p_draw": 0.2823,
+      "p_away": 0.4477
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Hull",
+      "away": "Liverpool",
+      "p_home": 0.2635,
+      "p_draw": 0.281,
+      "p_away": 0.4555
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Ipswich",
+      "away": "Brentford",
+      "p_home": 0.1693,
+      "p_draw": 0.2464,
+      "p_away": 0.5843
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Newcastle",
+      "away": "Man City",
+      "p_home": 0.2613,
+      "p_draw": 0.2805,
+      "p_away": 0.4581
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Tottenham",
+      "away": "Bournemouth",
+      "p_home": 0.3279,
+      "p_draw": 0.2893,
+      "p_away": 0.3829
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Coventry",
+      "away": "Chelsea",
+      "p_home": 0.252,
+      "p_draw": 0.2784,
+      "p_away": 0.4696
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "p_home": 0.1051,
+      "p_draw": 0.1963,
+      "p_away": 0.6986
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Man United",
+      "away": "Nott'm Forest",
+      "p_home": 0.4307,
+      "p_draw": 0.2848,
+      "p_away": 0.2845
+    }
+  ]
 }
