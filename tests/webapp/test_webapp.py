@@ -127,3 +127,80 @@ def test_static_build(tmp_path, data):
     assert 'href="../../static/style.css"' in (out / "team/arsenal/index.html").read_text()
     assert 'href="/PremierLeagueELO/static/style.css"' in (out / "404.html").read_text()
     json.loads((out / "api/ratings.json").read_text())
+
+
+# --- SEO and analytics -------------------------------------------------------
+
+from webapp.seo import SiteMeta, parse_analytics  # noqa: E402
+
+META = SiteMeta.create("https://footballelostats.com", "goatcounter:footballelostats", "abcDEF123_-xyz")
+
+
+def test_seo_tags_without_site_url(data):
+    html = render.render_team(data, "arsenal", SiteMeta())
+    assert "<title>Arsenal ELO Rating" in html
+    assert '<meta name="description" content="Arsenal' in html
+    assert 'rel="canonical"' not in html
+    assert "og:image" not in html
+    assert "goatcounter" not in html and "googletagmanager" not in html
+    assert render.render_sitemap(data, SiteMeta()) is None
+
+
+def test_seo_tags_with_site_url(data):
+    html = render.render_team(data, "arsenal", META)
+    assert '<link rel="canonical" href="https://footballelostats.com/team/arsenal/">' in html
+    assert '<meta property="og:image" content="https://footballelostats.com/static/og-image.png">' in html
+    assert '"@type":"BreadcrumbList"' in html
+    assert 'name="google-site-verification" content="abcDEF123_-xyz"' in html
+    assert 'data-goatcounter="https://footballelostats.goatcounter.com/count"' in html
+    index = render.render_index(data, META)
+    assert 'href="https://footballelostats.com/"' in index
+    assert '"@type":"WebSite"' in index
+    assert 'name="robots" content="noindex"' in render.render_not_found(data, meta=META)
+    assert 'name="robots"' not in index
+
+
+def test_every_page_has_unique_title_and_description(data):
+    pages = [render.render_index(data, META), render.render_predictions(data, META),
+             render.render_teams(data, META)] + [render.render_team(data, s, META) for s in data.teams]
+    titles = [p.split("<title>")[1].split("</title>")[0] for p in pages]
+    descs = [p.split('<meta name="description" content="')[1].split('"')[0] for p in pages]
+    assert len(set(titles)) == len(pages)
+    assert len(set(descs)) == len(pages)
+    assert all(30 <= len(d) <= 300 for d in descs)
+
+
+@pytest.mark.parametrize("value", ["matomo:1", "goatcounter:bad code", "ga4:UA-123",
+                                   'plausible:x" onload="alert(1)'])
+def test_bad_analytics_config_is_rejected(value):
+    with pytest.raises(ValueError):
+        parse_analytics(value)
+
+
+def test_analytics_providers_render(data):
+    for value, needle in [("plausible:footballelostats.com", 'data-domain="footballelostats.com"'),
+                          ("ga4:G-ABC123XYZ", "gtag/js?id=G-ABC123XYZ"),
+                          ("cloudflare:0123456789abcdef0123", '"token": "0123456789abcdef0123"')]:
+        assert needle in render.render_index(data, SiteMeta.create(analytics=value))
+
+
+def test_sitemap_and_robots(tmp_path, data):
+    out = tmp_path / "site"
+    build.build(data, out, meta=META)
+    sitemap = (out / "sitemap.xml").read_text()
+    assert "<loc>https://footballelostats.com/</loc>" in sitemap
+    assert "<loc>https://footballelostats.com/team/arsenal/</loc>" in sitemap
+    assert sitemap.count("<url>") == 3 + len(data.teams)
+    assert f"<lastmod>{data.updated}</lastmod>" in sitemap
+    robots = (out / "robots.txt").read_text()
+    assert "Sitemap: https://footballelostats.com/sitemap.xml" in robots
+    assert (out / "static/og-image.png").exists() and (out / "static/favicon.svg").exists()
+
+
+def test_app_serves_robots_and_sitemap(data):
+    seo_client = TestClient(create_app(lambda: data, META))
+    assert "Sitemap:" in seo_client.get("/robots.txt").text
+    resp = seo_client.get("/sitemap.xml")
+    assert resp.status_code == 200 and "<urlset" in resp.text
+    plain = TestClient(create_app(lambda: data, SiteMeta()))
+    assert plain.get("/sitemap.xml").status_code == 404

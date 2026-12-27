@@ -10,7 +10,9 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from webapp import seo
 from webapp.model import SiteData
+from webapp.seo import SiteMeta
 
 TEMPLATES = Path(__file__).parent / "templates"
 STATIC = Path(__file__).parent / "static"
@@ -41,32 +43,52 @@ _env.filters["pct"] = _pct
 _env.filters["json_script"] = _tojson_script
 
 
-def _render(template: str, data: SiteData, root: str, **ctx) -> str:
-    return _env.get_template(template).render(data=data, root=root, **ctx)
+def _render(template: str, data: SiteData, root: str, path: str | None,
+            meta: SiteMeta | None, **ctx) -> str:
+    meta = meta or SiteMeta.from_env()
+    return _env.get_template(template).render(
+        data=data, root=root, meta=meta, site_name=seo.SITE_NAME,
+        canonical=meta.url(path) if path is not None else "", **ctx)
 
 
-def render_index(data: SiteData) -> str:
-    return _render("index.html", data, "./", active="ratings")
+def render_index(data: SiteData, meta: SiteMeta | None = None) -> str:
+    return _render("index.html", data, "./", "", meta, active="ratings")
 
 
-def render_predictions(data: SiteData) -> str:
-    return _render("predictions.html", data, "../", active="predictions")
+def render_predictions(data: SiteData, meta: SiteMeta | None = None) -> str:
+    return _render("predictions.html", data, "../", "predictions/", meta, active="predictions")
 
 
-def render_teams(data: SiteData) -> str:
+def render_teams(data: SiteData, meta: SiteMeta | None = None) -> str:
     teams = sorted(data.teams.values(), key=lambda t: t.name)
-    return _render("teams.html", data, "../", active="teams", teams=teams)
+    return _render("teams.html", data, "../", "teams/", meta, active="teams", teams=teams)
 
 
-def render_team(data: SiteData, slug: str) -> str | None:
+def render_team(data: SiteData, slug: str, meta: SiteMeta | None = None) -> str | None:
     team = data.teams.get(slug)
     if team is None:
         return None
-    return _render("team.html", data, "../../", active="teams", team=team)
+    return _render("team.html", data, "../../", f"team/{slug}/", meta, active="teams", team=team)
 
 
-def render_not_found(data: SiteData, root: str = "/") -> str:
-    return _render("404.html", data, root, active="")
+def render_not_found(data: SiteData, root: str = "/", meta: SiteMeta | None = None) -> str:
+    return _render("404.html", data, root, None, meta, active="", noindex=True)
+
+
+def page_paths(data: SiteData) -> list[str]:
+    """Paths of every indexable page, relative to the site root, for the sitemap."""
+    return ["", "predictions/", "teams/"] + [f"team/{slug}/" for slug in sorted(data.teams)]
+
+
+def render_sitemap(data: SiteData, meta: SiteMeta | None = None) -> str | None:
+    meta = meta or SiteMeta.from_env()
+    if not meta.site_url:
+        return None
+    return seo.sitemap_xml(meta, page_paths(data), data.updated)
+
+
+def render_robots(meta: SiteMeta | None = None) -> str:
+    return seo.robots_txt(meta or SiteMeta.from_env())
 
 
 def render_ratings_json(data: SiteData) -> str:
