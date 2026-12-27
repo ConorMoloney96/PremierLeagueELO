@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://footballelostats.com/sitemap.xml
