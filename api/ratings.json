@@ -203,30 +203,5 @@
       "goal_difference": -17
     }
   ],
-  "fixtures": [
-    {
-      "date": "2026-12-27",
-      "home": "Coventry",
-      "away": "Chelsea",
-      "p_home": 0.252,
-      "p_draw": 0.2784,
-      "p_away": 0.4696
-    },
-    {
-      "date": "2026-12-27",
-      "home": "Crystal Palace",
-      "away": "Arsenal",
-      "p_home": 0.1051,
-      "p_draw": 0.1963,
-      "p_away": 0.6986
-    },
-    {
-      "date": "2026-12-27",
-      "home": "Man United",
-      "away": "Nott'm Forest",
-      "p_home": 0.4307,
-      "p_draw": 0.2848,
-      "p_away": 0.2845
-    }
-  ]
+  "fixtures": []
 }
