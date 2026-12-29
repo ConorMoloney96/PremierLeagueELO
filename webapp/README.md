@@ -55,8 +55,8 @@ in the daily workflow) picks which one:
 
 | Value | What visitors get |
 |---|---|
-| `github:<owner>/<repo>` | A pre-filled GitHub issue to review and post. Public, and needs a GitHub account. The default, using this repository. |
-| `formspree:<form id>` | A form that emails the owner, with no account needed. Create a form at formspree.io; the ID is the last part of its `https://formspree.io/f/<id>` address. |
+| `github:<owner>/<repo>` | A pre-filled GitHub issue to review and post. Public, and needs a GitHub account. |
+| `formspree:<form id>` | The default, using this project's form. Emails the form's owner, with no account needed. If you fork the site, create your own: make a form at formspree.io; the ID is the last part of its `https://formspree.io/f/<id>` address. |
 
 ## How it fits together
 

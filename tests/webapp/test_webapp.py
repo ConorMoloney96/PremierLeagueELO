@@ -208,17 +208,17 @@ def test_app_serves_robots_and_sitemap(data):
 
 # --- Feedback form -----------------------------------------------------------
 
-def test_feedback_defaults_to_github_issues(data):
-    html = render.render_feedback(data, SiteMeta())
+def test_feedback_through_github_issues(data):
+    html = render.render_feedback(data, SiteMeta.create(feedback="github:ConorMoloney96/PremierLeagueELO"))
     assert 'action="https://github.com/ConorMoloney96/PremierLeagueELO/issues/new" method="get"' in html
     assert 'name="title"' in html and 'name="body"' in html
     assert 'name="email"' not in html
     assert "will be public" in html
 
 
-def test_feedback_through_formspree(data):
-    html = render.render_feedback(data, SiteMeta.create(feedback="formspree:xyzabcde"))
-    assert 'action="https://formspree.io/f/xyzabcde" method="post"' in html
+def test_feedback_defaults_to_formspree(data):
+    html = render.render_feedback(data, SiteMeta())
+    assert 'action="https://formspree.io/f/xgaydddw" method="post"' in html
     assert 'name="subject"' in html and 'name="message"' in html and 'name="email"' in html
     assert "GitHub" not in html
 

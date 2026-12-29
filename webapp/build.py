@@ -70,7 +70,7 @@ def main(argv: list[str] | None = None) -> None:
         "--feedback",
         default=os.environ.get("PL_ELO_FEEDBACK", ""),
         help="where the feedback form sends messages: github:<owner>/<repo> or formspree:<form id> "
-        "(default: $PL_ELO_FEEDBACK, else this project's GitHub issues)",
+        "(default: $PL_ELO_FEEDBACK, else this project's Formspree form)",
     )
     args = parser.parse_args(argv)
     base = "/" + args.base_path.strip("/") + "/" if args.base_path.strip("/") else "/"

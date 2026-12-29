@@ -13,7 +13,7 @@ Settings come from environment variables (or ``webapp.build`` flags):
 - ``PL_ELO_FEEDBACK``: where the feedback form sends messages, either
   ``github:<owner>/<repo>`` (opens a pre-filled public issue) or
   ``formspree:<form id>`` (emails the form's owner). Unset means this
-  project's GitHub issues.
+  project's own Formspree form.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ _ID_PATTERN = {
 }
 
 FEEDBACK_PROVIDERS = ("github", "formspree")
-DEFAULT_FEEDBACK = "github:ConorMoloney96/PremierLeagueELO"
+DEFAULT_FEEDBACK = "formspree:xgaydddw"
 _FEEDBACK_PATTERN = {
     "github": r"[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}",
     "formspree": r"[A-Za-z0-9]{4,32}",
