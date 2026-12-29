@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Send Feedback · Football ELO Stats</title>
+  <meta name="description" content="Report a wrong result or rating, suggest a stat or feature, or tell us what you think of Football ELO Stats.">
+  <link rel="canonical" href="https://footballelostats.com/feedback/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Football ELO Stats">
+  <meta property="og:title" content="Send Feedback · Football ELO Stats">
+  <meta property="og:description" content="Report a wrong result or rating, suggest a stat or feature, or tell us what you think of Football ELO Stats.">
+  <meta property="og:url" content="https://footballelostats.com/feedback/">
+  <meta property="og:image" content="https://footballelostats.com/static/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Football ELO Stats: Premier League ELO ratings and predictions">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../static/style.css">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1HQBDH4JBJ"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1HQBDH4JBJ");</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">ELO</span> Premier League</a>
+      <nav aria-label="Main">
+        <a href="../" >Ratings</a>
+        <a href="../predictions/" >Predictions</a>
+        <a href="../teams/" >Teams</a>
+        <a href="../feedback/" aria-current="page">Feedback</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+<section class="page-head">
+  <h1>Feedback</h1>
+  <p class="lede">Spotted a mistake, or want a stat we don't show? Tell us here.</p>
+</section>
+<section class="panel">
+  <form class="feedback-form" action="https://formspree.io/f/xgaydddw" method="post">
+    <label for="fb-topic">What is it about?</label>
+    <select id="fb-topic" name="subject">
+      <option value="Feedback: general">General feedback</option>
+      <option value="Feedback: wrong result or stat">A result or stat looks wrong</option>
+      <option value="Feedback: ratings or predictions">Ratings or predictions</option>
+      <option value="Feedback: feature idea">An idea for a stat or feature</option>
+      <option value="Feedback: site problem">Something on the site is broken</option>
+    </select>
+    <label for="fb-message">Your message</label>
+    <textarea id="fb-message" name="message" rows="7" maxlength="2000" required aria-describedby="fb-note"></textarea>
+    <label for="fb-email">Your email (optional, if you would like a reply)</label>
+    <input id="fb-email" type="email" name="email" autocomplete="email">
+    <p id="fb-note" class="muted">
+      Your message is sent to the site's owner through Formspree and is not published.
+    </p>
+    <button type="submit">Send feedback</button>
+  </form>
+</section>
+  </main>
+  <footer class="site-footer wrap">
+    <p>Results up to 2026-12-27 · 2026-27 season · Data from football-data.co.uk, refreshed daily. <a href="../api/ratings.json">JSON</a></p>
+  </footer>
+</body>
+</html>
