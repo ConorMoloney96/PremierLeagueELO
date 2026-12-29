@@ -39,6 +39,10 @@ def create_app(loader: Callable[[], SiteData] = load_site_data, meta: SiteMeta |
     def teams() -> str:
         return render.render_teams(data(), meta)
 
+    @app.get("/feedback/", response_class=HTMLResponse)
+    def feedback() -> str:
+        return render.render_feedback(data(), meta)
+
     @app.get("/team/{slug}/", response_class=HTMLResponse)
     def team(slug: str) -> str:
         html = render.render_team(data(), slug, meta)
@@ -46,7 +50,7 @@ def create_app(loader: Callable[[], SiteData] = load_site_data, meta: SiteMeta |
             raise HTTPException(status_code=404)
         return html
 
-    for path in ("/predictions", "/teams"):
+    for path in ("/predictions", "/teams", "/feedback"):
         app.add_api_route(path, lambda p=path: RedirectResponse(p + "/"), include_in_schema=False)
 
     @app.get("/team/{slug}", include_in_schema=False)

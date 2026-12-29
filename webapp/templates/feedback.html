@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set provider, action = meta.feedback %}
+{% set github = provider == "github" %}
+{% block title %}Send Feedback · {{ site_name }}{% endblock %}
+{% block description %}Report a wrong result or rating, suggest a stat or feature, or tell us what you think of {{ site_name }}.{% endblock %}
+{% block content %}
+<section class="page-head">
+  <h1>Feedback</h1>
+  <p class="lede">Spotted a mistake, or want a stat we don't show? Tell us here.</p>
+</section>
+<section class="panel">
+  {# A plain HTML form: field names are the ones each service expects. #}
+  <form class="feedback-form" action="{{ action }}" method="{{ "get" if github else "post" }}">
+    <label for="fb-topic">What is it about?</label>
+    <select id="fb-topic" name="{{ "title" if github else "subject" }}">
+      <option value="Feedback: general">General feedback</option>
+      <option value="Feedback: wrong result or stat">A result or stat looks wrong</option>
+      <option value="Feedback: ratings or predictions">Ratings or predictions</option>
+      <option value="Feedback: feature idea">An idea for a stat or feature</option>
+      <option value="Feedback: site problem">Something on the site is broken</option>
+    </select>
+    <label for="fb-message">Your message</label>
+    <textarea id="fb-message" name="{{ "body" if github else "message" }}" rows="7" maxlength="2000" required aria-describedby="fb-note"></textarea>
+    {% if not github %}
+    <label for="fb-email">Your email (optional, if you would like a reply)</label>
+    <input id="fb-email" type="email" name="email" autocomplete="email">
+    {% endif %}
+    <p id="fb-note" class="muted">
+      {% if github %}
+      This opens GitHub with your message filled in, so you can check it before you post it. You need a free GitHub account, and your message will be public.
+      {% else %}
+      Your message is sent to the site's owner through Formspree and is not published.
+      {% endif %}
+    </p>
+    <button type="submit">{{ "Continue on GitHub" if github else "Send feedback" }}</button>
+  </form>
+</section>
+{% endblock %}

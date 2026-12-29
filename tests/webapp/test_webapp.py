@@ -71,7 +71,7 @@ def client(data):
     return TestClient(create_app(lambda: data))
 
 
-@pytest.mark.parametrize("path", ["/", "/predictions/", "/teams/", "/team/arsenal/", "/team/nottm-forest/"])
+@pytest.mark.parametrize("path", ["/", "/predictions/", "/teams/", "/feedback/", "/team/arsenal/", "/team/nottm-forest/"])
 def test_pages_render(client, path):
     resp = client.get(path)
     assert resp.status_code == 200
@@ -120,7 +120,7 @@ def test_names_are_escaped(matches):
 def test_static_build(tmp_path, data):
     out = tmp_path / "site"
     build.build(data, out, base_path="/PremierLeagueELO/")
-    for rel in ("index.html", "predictions/index.html", "teams/index.html", "404.html",
+    for rel in ("index.html", "predictions/index.html", "teams/index.html", "feedback/index.html", "404.html",
                 "api/ratings.json", "static/style.css", ".nojekyll", "team/arsenal/index.html"):
         assert (out / rel).exists(), rel
     assert len(list((out / "team").iterdir())) == len(data.teams)
@@ -162,7 +162,7 @@ def test_seo_tags_with_site_url(data):
 
 def test_every_page_has_unique_title_and_description(data):
     pages = [render.render_index(data, META), render.render_predictions(data, META),
-             render.render_teams(data, META)] + [render.render_team(data, s, META) for s in data.teams]
+             render.render_teams(data, META), render.render_feedback(data, META)] + [render.render_team(data, s, META) for s in data.teams]
     titles = [p.split("<title>")[1].split("</title>")[0] for p in pages]
     descs = [p.split('<meta name="description" content="')[1].split('"')[0] for p in pages]
     assert len(set(titles)) == len(pages)
@@ -190,7 +190,7 @@ def test_sitemap_and_robots(tmp_path, data):
     sitemap = (out / "sitemap.xml").read_text()
     assert "<loc>https://footballelostats.com/</loc>" in sitemap
     assert "<loc>https://footballelostats.com/team/arsenal/</loc>" in sitemap
-    assert sitemap.count("<url>") == 3 + len(data.teams)
+    assert sitemap.count("<url>") == 4 + len(data.teams)
     assert f"<lastmod>{data.updated}</lastmod>" in sitemap
     robots = (out / "robots.txt").read_text()
     assert "Sitemap: https://footballelostats.com/sitemap.xml" in robots
@@ -204,3 +204,31 @@ def test_app_serves_robots_and_sitemap(data):
     assert resp.status_code == 200 and "<urlset" in resp.text
     plain = TestClient(create_app(lambda: data, SiteMeta()))
     assert plain.get("/sitemap.xml").status_code == 404
+
+
+# --- Feedback form -----------------------------------------------------------
+
+def test_feedback_defaults_to_github_issues(data):
+    html = render.render_feedback(data, SiteMeta())
+    assert 'action="https://github.com/ConorMoloney96/PremierLeagueELO/issues/new" method="get"' in html
+    assert 'name="title"' in html and 'name="body"' in html
+    assert 'name="email"' not in html
+    assert "will be public" in html
+
+
+def test_feedback_through_formspree(data):
+    html = render.render_feedback(data, SiteMeta.create(feedback="formspree:xyzabcde"))
+    assert 'action="https://formspree.io/f/xyzabcde" method="post"' in html
+    assert 'name="subject"' in html and 'name="message"' in html and 'name="email"' in html
+    assert "GitHub" not in html
+
+
+def test_feedback_is_linked_from_every_page(data):
+    assert 'href="./feedback/"' in render.render_index(data, META)
+    assert 'href="../../feedback/"' in render.render_team(data, "arsenal", META)
+
+
+@pytest.mark.parametrize("value", ["mailto:a@example.com", "github:no-repo", "formspree:", 'formspree:x"><script>'])
+def test_bad_feedback_config_is_rejected(value):
+    with pytest.raises(ValueError):
+        SiteMeta.create(feedback=value)

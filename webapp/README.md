@@ -9,6 +9,7 @@ built from the data pipeline (`pipeline/`) and the ELO engine (`elo/`).
 | Upcoming fixtures with win/draw/loss odds, plus a head-to-head predictor | `/predictions/` |
 | Every club that has played in the Premier League | `/teams/` |
 | Team page: rating tiles, rating-history chart, next fixture, recent matches | `/team/<slug>/` |
+| Feedback form | `/feedback/` |
 | Machine-readable ratings and fixture odds | `/api/ratings.json` |
 | Search-engine files (sitemap only when a site URL is set) | `/robots.txt`, `/sitemap.xml` |
 
@@ -37,7 +38,8 @@ outside details; each is an environment variable or a `webapp.build` flag:
 
 The daily workflow reads them from repository variables (Settings > Secrets and
 variables > Actions > Variables): `SITE_URL` (defaults to
-`https://footballelostats.com/`), `ANALYTICS` and `GOOGLE_SITE_VERIFICATION`.
+`https://footballelostats.com/`), `ANALYTICS`, `GOOGLE_SITE_VERIFICATION` and
+`FEEDBACK`.
 Both the GitHub Pages and the Hostinger builds use the same site URL, so the
 Pages copy points search engines at the main domain. Values are validated, so a
 typo fails the build instead of producing broken HTML.
@@ -45,12 +47,23 @@ typo fails the build instead of producing broken HTML.
 `static/og-image.png` is a fixed 1200x630 social preview image; replace the file
 to change it.
 
+## Feedback form
+
+The site is static, so `/feedback/` is a plain HTML form that posts to an outside
+service. `PL_ELO_FEEDBACK` (or `--feedback`, or the `FEEDBACK` repository variable
+in the daily workflow) picks which one:
+
+| Value | What visitors get |
+|---|---|
+| `github:<owner>/<repo>` | A pre-filled GitHub issue to review and post. Public, and needs a GitHub account. The default, using this repository. |
+| `formspree:<form id>` | A form that emails the owner, with no account needed. Create a form at formspree.io; the ID is the last part of its `https://formspree.io/f/<id>` address. |
+
 ## How it fits together
 
 - `engine.py` is the only file that imports `pipeline` or `elo`. If either API
   changes, change it there.
 - `model.py` turns matches plus ELO output into page view models (`SiteData`).
-- `seo.py` holds the SEO and analytics settings and writes `sitemap.xml` and `robots.txt`.
+- `seo.py` holds the SEO, analytics and feedback settings and writes `sitemap.xml` and `robots.txt`.
 - `render.py` renders the Jinja templates. Pages link relative to themselves, so
   the same HTML works under FastAPI and under GitHub Pages' `/<repo>/` path.
 - `app.py` serves the pages with FastAPI; `build.py` writes them to disk.
