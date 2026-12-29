@@ -1,4 +1,4 @@
-"""Site-wide SEO and analytics settings, plus sitemap.xml and robots.txt.
+"""Site-wide SEO, analytics and feedback settings, plus sitemap.xml and robots.txt.
 
 Settings come from environment variables (or ``webapp.build`` flags):
 
@@ -10,6 +10,10 @@ Settings come from environment variables (or ``webapp.build`` flags):
   Unset means no analytics script at all.
 - ``PL_ELO_GOOGLE_VERIFICATION``: the ``content`` value of Google Search
   Console's HTML-tag verification method.
+- ``PL_ELO_FEEDBACK``: where the feedback form sends messages, either
+  ``github:<owner>/<repo>`` (opens a pre-filled public issue) or
+  ``formspree:<form id>`` (emails the form's owner). Unset means this
+  project's own Formspree form.
 """
 from __future__ import annotations
 
@@ -27,6 +31,13 @@ _ID_PATTERN = {
     "plausible": r"[a-z0-9.-]{1,253}",
     "cloudflare": r"[A-Za-z0-9]{16,64}",
     "ga4": r"G-[A-Z0-9]{4,20}",
+}
+
+FEEDBACK_PROVIDERS = ("github", "formspree")
+DEFAULT_FEEDBACK = "formspree:xgaydddw"
+_FEEDBACK_PATTERN = {
+    "github": r"[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}",
+    "formspree": r"[A-Za-z0-9]{4,32}",
 }
 
 
@@ -53,18 +64,35 @@ def parse_analytics(value: str) -> tuple[str, str] | None:
     return provider, ident
 
 
+def parse_feedback(value: str) -> tuple[str, str]:
+    """``(provider, form action URL)`` for a ``PL_ELO_FEEDBACK`` value."""
+    provider, _, ident = ((value or "").strip() or DEFAULT_FEEDBACK).partition(":")
+    provider = provider.strip().lower()
+    ident = ident.strip()
+    if provider not in FEEDBACK_PROVIDERS:
+        raise ValueError(f"feedback provider must be one of {', '.join(FEEDBACK_PROVIDERS)}, got {provider!r}")
+    if not re.fullmatch(_FEEDBACK_PATTERN[provider], ident):
+        raise ValueError(f"invalid {provider} feedback id {ident!r}")
+    if provider == "github":
+        return provider, f"https://github.com/{ident}/issues/new"
+    return provider, f"https://formspree.io/f/{ident}"
+
+
 @dataclass(frozen=True)
 class SiteMeta:
     site_url: str = ""  # absolute, ends with "/"; "" when unknown
     analytics: tuple[str, str] | None = None
     google_verification: str = ""
+    feedback: tuple[str, str] = parse_feedback("")  # (provider, form action URL)
 
     @classmethod
-    def create(cls, site_url: str = "", analytics: str = "", google_verification: str = "") -> "SiteMeta":
+    def create(cls, site_url: str = "", analytics: str = "", google_verification: str = "",
+               feedback: str = "") -> "SiteMeta":
         token = (google_verification or "").strip()
         if token and not re.fullmatch(r"[A-Za-z0-9_-]{10,100}", token):
             raise ValueError(f"invalid Google verification token {token!r}")
-        return cls(normalise_site_url(site_url), parse_analytics(analytics), token)
+        return cls(normalise_site_url(site_url), parse_analytics(analytics), token,
+                   parse_feedback(feedback))
 
     @classmethod
     def from_env(cls) -> "SiteMeta":
@@ -72,6 +100,7 @@ class SiteMeta:
             os.environ.get("PL_ELO_SITE_URL", ""),
             os.environ.get("PL_ELO_ANALYTICS", ""),
             os.environ.get("PL_ELO_GOOGLE_VERIFICATION", ""),
+            os.environ.get("PL_ELO_FEEDBACK", ""),
         )
 
     def url(self, path: str = "") -> str:

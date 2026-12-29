@@ -71,13 +71,17 @@ def render_team(data: SiteData, slug: str, meta: SiteMeta | None = None) -> str 
     return _render("team.html", data, "../../", f"team/{slug}/", meta, active="teams", team=team)
 
 
+def render_feedback(data: SiteData, meta: SiteMeta | None = None) -> str:
+    return _render("feedback.html", data, "../", "feedback/", meta, active="feedback")
+
+
 def render_not_found(data: SiteData, root: str = "/", meta: SiteMeta | None = None) -> str:
     return _render("404.html", data, root, None, meta, active="", noindex=True)
 
 
 def page_paths(data: SiteData) -> list[str]:
     """Paths of every indexable page, relative to the site root, for the sitemap."""
-    return ["", "predictions/", "teams/"] + [f"team/{slug}/" for slug in sorted(data.teams)]
+    return ["", "predictions/", "teams/", "feedback/"] + [f"team/{slug}/" for slug in sorted(data.teams)]
 
 
 def render_sitemap(data: SiteData, meta: SiteMeta | None = None) -> str | None:

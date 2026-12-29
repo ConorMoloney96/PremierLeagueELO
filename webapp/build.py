@@ -19,6 +19,7 @@ def build(data: SiteData, out: Path, base_path: str = "/", meta: SiteMeta | None
         "index.html": render.render_index(data, meta),
         "predictions/index.html": render.render_predictions(data, meta),
         "teams/index.html": render.render_teams(data, meta),
+        "feedback/index.html": render.render_feedback(data, meta),
         "404.html": render.render_not_found(data, root=base_path, meta=meta),
         "api/ratings.json": render.render_ratings_json(data),
         "robots.txt": render.render_robots(meta),
@@ -65,9 +66,15 @@ def main(argv: list[str] | None = None) -> None:
         default=os.environ.get("PL_ELO_GOOGLE_VERIFICATION", ""),
         help="Google Search Console HTML-tag token (default: $PL_ELO_GOOGLE_VERIFICATION)",
     )
+    parser.add_argument(
+        "--feedback",
+        default=os.environ.get("PL_ELO_FEEDBACK", ""),
+        help="where the feedback form sends messages: github:<owner>/<repo> or formspree:<form id> "
+        "(default: $PL_ELO_FEEDBACK, else this project's Formspree form)",
+    )
     args = parser.parse_args(argv)
     base = "/" + args.base_path.strip("/") + "/" if args.base_path.strip("/") else "/"
-    meta = SiteMeta.create(args.site_url, args.analytics, args.google_verification)
+    meta = SiteMeta.create(args.site_url, args.analytics, args.google_verification, args.feedback)
     written = build(load_site_data(), args.out, base, meta)
     print(f"Wrote {len(written)} pages to {args.out}/")
 

@@ -61,6 +61,7 @@ jobs:
           PL_ELO_SITE_URL: ${{ vars.SITE_URL || 'https://footballelostats.com/' }}
           PL_ELO_ANALYTICS: ${{ vars.ANALYTICS }}
           PL_ELO_GOOGLE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          PL_ELO_FEEDBACK: ${{ vars.FEEDBACK }}
         run: python -m webapp.build --out site --base-path "/${{ github.event.repository.name }}/"
 
       - name: Build site for Hostinger
@@ -68,6 +69,7 @@ jobs:
           PL_ELO_SITE_URL: ${{ vars.SITE_URL || 'https://footballelostats.com/' }}
           PL_ELO_ANALYTICS: ${{ vars.ANALYTICS }}
           PL_ELO_GOOGLE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          PL_ELO_FEEDBACK: ${{ vars.FEEDBACK }}
         run: |
           python -m webapp.build --out site-hostinger --base-path /
           printf 'ErrorDocument 404 /404.html\n' > site-hostinger/.htaccess
