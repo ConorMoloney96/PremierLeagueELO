@@ -205,30 +205,6 @@
   ],
   "fixtures": [
     {
-      "date": "2026-12-29",
-      "home": "Everton",
-      "away": "Man City",
-      "p_home": 0.1589,
-      "p_draw": 0.2402,
-      "p_away": 0.601
-    },
-    {
-      "date": "2026-12-29",
-      "home": "Hull",
-      "away": "Leeds",
-      "p_home": 0.382,
-      "p_draw": 0.2893,
-      "p_away": 0.3287
-    },
-    {
-      "date": "2026-12-29",
-      "home": "Tottenham",
-      "away": "Brighton",
-      "p_home": 0.2753,
-      "p_draw": 0.2833,
-      "p_away": 0.4414
-    },
-    {
       "date": "2026-12-30",
       "home": "Aston Villa",
       "away": "Liverpool",
