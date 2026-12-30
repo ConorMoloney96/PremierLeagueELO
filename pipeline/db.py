@@ -105,11 +105,11 @@ _UPSERT_RESULT = (
     + f" WHERE {_changed(_NON_KEY)}"
 )
 # Fixtures only refresh scheduling info, and never touch a match already played.
-_FIXTURE_COLS = ("date", "kickoff_time", "referee", "odds_home", "odds_draw", "odds_away")
+FIXTURE_COLUMNS = ("date", "kickoff_time", "referee", "odds_home", "odds_draw", "odds_away")
 _UPSERT_FIXTURE = (
     _INSERT
-    + ", ".join(f"{c} = excluded.{c}" for c in _FIXTURE_COLS)
-    + f" WHERE matches.home_goals IS NULL AND ({_changed(_FIXTURE_COLS)})"
+    + ", ".join(f"{c} = excluded.{c}" for c in FIXTURE_COLUMNS)
+    + f" WHERE matches.home_goals IS NULL AND ({_changed(FIXTURE_COLUMNS)})"
 )
 
 
@@ -125,6 +125,11 @@ def upsert_fixtures(conn: sqlite3.Connection, fixtures: list[dict[str, Any]]) ->
     before = conn.total_changes
     conn.executemany(_UPSERT_FIXTURE, fixtures)
     return conn.total_changes - before
+
+
+def all_matches(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Every stored match, played or not, with the ``MATCH_COLUMNS``."""
+    return [dict(r) for r in conn.execute(f"SELECT {', '.join(MATCH_COLUMNS)} FROM matches")]
 
 
 def record_season(conn: sqlite3.Connection, season: str, source_url: str) -> None:

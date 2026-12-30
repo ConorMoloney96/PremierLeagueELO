@@ -11,7 +11,7 @@ ELO ratings and match predictions. Python 3.10+, deployed as a static site on Gi
 | `data/premier_league.db` | The match database (committed, ~2.5 MB). Written only by the pipeline. |
 | `elo/` | ELO rating engine and back-test. **Standard library only.** Model details in `elo/README.md`. |
 | `webapp/` | FastAPI app and static-site builder (Jinja templates, plain-SVG charts). See `webapp/README.md`. |
-| `tests/` | pytest suite: `test_pipeline.py`, `test_engine.py`, `webapp/`. Fixtures in `tests/fixtures/`. |
+| `tests/` | pytest suite: `test_pipeline.py`, `test_checks.py`, `test_engine.py`, `webapp/`. Fixtures in `tests/fixtures/`. |
 | `.claude/skills/` | Project skills for Claude Code, e.g. `add-stat` (adding a new stat to the site). |
 | `.github/workflows/daily-refresh.yml` | Daily 06:30 UTC job: update data, commit it, test, build, deploy to Pages. |
 
@@ -21,7 +21,7 @@ ELO ratings and match predictions. Python 3.10+, deployed as a static site on Gi
 pip install -r webapp/requirements.txt   # fastapi, uvicorn, jinja2, httpx, pytest
 python -m pytest -q                      # full test suite (fast, no network)
 
-python -m pipeline.update                # refresh current season + upcoming fixtures
+python -m pipeline.update                # check + refresh current season and fixtures
 python -m pipeline.build                 # rebuild every season 1993-94 -> now (~40 s)
 python -m pipeline.export matches.csv    # export played matches to CSV
 
@@ -46,6 +46,8 @@ set SEO, analytics and feedback-form options for the site (see `webapp/README.md
   `"Nott'm Forest"`). New spellings go in `ALIASES` in `pipeline/teams.py`, never inline.
 - **Pipeline runs are idempotent**: if nothing changed upstream the DB file stays
   byte-for-byte identical, so the daily job only commits when there is news. Preserve this.
+- **New data is checked before it is saved** (`pipeline/checks.py`). Block only on data that
+  must be wrong; anything that can really happen (postponements, breaks, shocks) just warns.
 - **ELO forecasts must only use pre-match ratings** so back-tests stay out-of-sample.
 - **Static-site paths are relative**: pages must work both under FastAPI at `/` and under
   GitHub Pages at `/<repo>/`. Don't hard-code absolute URLs in templates.

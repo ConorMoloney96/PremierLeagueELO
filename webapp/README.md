@@ -72,8 +72,9 @@ in the daily workflow) picks which one:
 ## Daily refresh
 
 `.github/workflows/daily-refresh.yml` runs at 06:30 UTC every day, on every push
-to `main`, and on demand. It fetches new results with the pipeline, commits
-the updated data, runs the tests, builds the site and deploys it to GitHub
+to `main`, and on demand. It fetches new results with the pipeline, checks
+them (see "Data quality checks" in the main README; a failed check stops the job
+before anything is saved or published), commits the updated data, runs the tests, builds the site and deploys it to GitHub
 Pages. One-time setup: in the repository's Settings > Pages, set Source to
 **GitHub Actions**.
 
