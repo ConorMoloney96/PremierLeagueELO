@@ -9,6 +9,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      skip_data_checks:
+        description: Save new data even if a quality check fails
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # commit the refreshed match database
@@ -35,8 +40,10 @@ jobs:
           pip install -r webapp/requirements.txt
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Fetch new results
-        run: python -m pipeline.update
+      # Checks the download first; if a check fails, nothing is saved or published
+      # and the live site keeps the last good data.
+      - name: Fetch and check new results
+        run: python -m pipeline.update ${{ inputs.skip_data_checks && '--skip-checks' || '' }}
 
       - name: Commit updated match data
         if: github.event_name != 'pull_request'
