@@ -11,6 +11,7 @@ standard library only.
 ```bash
 python -m pipeline.build              # load every season 1993-94 -> current (about 40 s)
 python -m pipeline.update             # refresh current season + upcoming fixtures
+python -m pipeline.review             # read-only data quality report on the current season
 python -m pipeline.export matches.csv # CSV: season,date,home_team,away_team,home_goals,away_goals
 python -m pytest                      # tests (needs pytest)
 ```
@@ -37,6 +38,26 @@ Findings appear on the workflow run's page. If flagged data turns out to be righ
 the workflow by hand with "Save new data even if a quality check fails" ticked, or
 `python -m pipeline.update --skip-checks` locally. Rows accepted that way are not flagged
 again. `pipeline.build` does not run these checks.
+
+### Data quality agent
+
+Two Claude scheduled tasks look after the data. Both follow
+[`.claude/skills/data-quality/SKILL.md`](.claude/skills/data-quality/SKILL.md), and neither
+merges, edits the database or skips a check.
+
+* **Investigate data check failure** starts when the fetch step of the daily workflow fails.
+  It finds the cause, opens a pull request if code needs fixing, and reports back.
+* **Weekly data review** runs on Wednesday mornings. It checks the week's
+  refreshes, warnings and results, including against a second source, and writes a one-page summary.
+
+The workflow needs a token to start the first task. In Claude, edit the task, add an **API**
+trigger and generate its token, then save it as a repository secret named `DATA_AGENT_TOKEN`
+(Settings > Secrets and variables > Actions). Without it, a failed run just isn't investigated
+until the weekly review.
+
+`python -m pipeline.review` prints the facts both tasks start from. It is read-only: it re-runs
+the checks over the saved season and compares it with a fresh download and with
+[openfootball](https://github.com/openfootball/football.json) (public domain).
 
 Reading matches from Python:
 

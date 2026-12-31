@@ -43,7 +43,33 @@ jobs:
       # Checks the download first; if a check fails, nothing is saved or published
       # and the live site keeps the last good data.
       - name: Fetch and check new results
-        run: python -m pipeline.update ${{ inputs.skip_data_checks && '--skip-checks' || '' }}
+        id: fetch
+        shell: bash   # turns on pipefail, so a failed check still fails the step
+        run: >-
+          python -m pipeline.update ${{ inputs.skip_data_checks && '--skip-checks' || '' }}
+          2>&1 | tee "$RUNNER_TEMP/update.log"
+
+      # Starts the Claude scheduled task "Investigate data check failure", which follows
+      # .claude/skills/data-quality/SKILL.md. Does nothing until the token is set; see README.md.
+      - name: Ask Claude to investigate
+        if: failure() && steps.fetch.outcome == 'failure'
+        env:
+          TASK_ID: trig_01Da3LurbQ44DX1WNgAvtKbs
+          TASK_TOKEN: ${{ secrets.DATA_AGENT_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TASK_TOKEN" ]; then
+            echo "::notice::DATA_AGENT_TOKEN is not set, so no investigation was started."
+            exit 0
+          fi
+          tail -c 8000 "$RUNNER_TEMP/update.log" |
+            jq -Rs --arg run "$RUN_URL" '{text: ("Failed run: " + $run + "\n\nEnd of its output:\n" + .)}' |
+            curl --silent --show-error --fail-with-body --retry 3 --max-time 60 \
+              -H "Authorization: Bearer $TASK_TOKEN" \
+              -H "anthropic-version: 2026-10-21" \
+              -H "Content-Type: application/json" \
+              --data-binary @- \
+              "https://api.anthropic.com/v1/claude_code/routines/$TASK_ID/fire"
 
       - name: Commit updated match data
         if: github.event_name != 'pull_request'

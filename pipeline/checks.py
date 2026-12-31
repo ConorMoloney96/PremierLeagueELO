@@ -170,6 +170,25 @@ def check_matches(stored: list[Match], results: list[Match], fixtures: list[Matc
         _check_ratings(others + played, {_key(m) for m in new_results}, report)
 
 
+def check_season(stored: list[Match], start_year: int, today: dt.date, report: Report) -> None:
+    """Re-check a whole season that is already saved, including rows accepted earlier.
+
+    Unlike :func:`check_matches` nothing counts as already seen, so findings that were
+    warned about (or skipped) at the time show up again. Rating moves are left out: their
+    limits are per refresh.
+    """
+    season = config.season_label(start_year)
+    matches = [m for m in stored if m["season"] == season]
+    played = [m for m in matches if m["home_goals"] is not None]
+    for m in matches:
+        _check_schedule(m, start_year, report)
+    for m in played:
+        _check_result(m, today, report)
+    _check_repeats(played, played, played, report)
+    _check_clubs([m for m in stored if m["season"] != season], {}, matches, start_year, report)
+    _check_progress({_key(m): m for m in matches}, played, today, report)
+
+
 def _differs(new: Match, old: Match | None, columns: Iterable[str]) -> bool:
     return old is None or any(new[c] != old[c] for c in columns)
 

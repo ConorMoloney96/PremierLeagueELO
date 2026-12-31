@@ -11,8 +11,8 @@ ELO ratings and match predictions. Python 3.10+, deployed as a static site on Gi
 | `data/premier_league.db` | The match database (committed, ~2.5 MB). Written only by the pipeline. |
 | `elo/` | ELO rating engine and back-test. **Standard library only.** Model details in `elo/README.md`. |
 | `webapp/` | FastAPI app and static-site builder (Jinja templates, plain-SVG charts). See `webapp/README.md`. |
-| `tests/` | pytest suite: `test_pipeline.py`, `test_checks.py`, `test_engine.py`, `webapp/`. Fixtures in `tests/fixtures/`. |
-| `.claude/skills/` | Project skills for Claude Code, e.g. `add-stat` (adding a new stat to the site). |
+| `tests/` | pytest suite: `test_pipeline.py`, `test_checks.py`, `test_review.py`, `test_engine.py`, `webapp/`. Fixtures in `tests/fixtures/`. |
+| `.claude/skills/` | Project skills for Claude Code, e.g. `add-stat` (adding a new stat to the site), `data-quality` (failed checks, weekly review). |
 | `.github/workflows/daily-refresh.yml` | Daily 06:30 UTC job: update data, commit it, test, build, deploy to Pages. |
 
 ## Commands
@@ -22,6 +22,7 @@ pip install -r webapp/requirements.txt   # fastapi, uvicorn, jinja2, httpx, pyte
 python -m pytest -q                      # full test suite (fast, no network)
 
 python -m pipeline.update                # check + refresh current season and fixtures
+python -m pipeline.review                # read-only data quality report (current season)
 python -m pipeline.build                 # rebuild every season 1993-94 -> now (~40 s)
 python -m pipeline.export matches.csv    # export played matches to CSV
 
